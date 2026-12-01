@@ -91,6 +91,7 @@ final class SolicitudController
             'error'     => null,
             'mapa'      => Ubicacion::config(),
             'conMapa'   => true,
+            'puntosMapa' => $this->catalogo->puntosMapa(),
         ]);
     }
 
@@ -107,6 +108,7 @@ final class SolicitudController
                 'error'     => $ubicacion['error'] ?? 'Marca la ubicación en el mapa antes de guardar.',
                 'mapa'      => Ubicacion::config(),
                 'conMapa'   => true,
+            'puntosMapa' => $this->catalogo->puntosMapa(),
             ]);
 
             return;
@@ -133,6 +135,7 @@ final class SolicitudController
             'barrios'    => $ccId > 0 ? $this->catalogo->barriosDe($ccId) : [],
             'mapa'       => Ubicacion::config(),
             'conMapa'    => true,
+            'puntosMapa' => $this->catalogo->puntosMapa(),
         ]);
     }
 

@@ -39,6 +39,8 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/barrios.sql:/docker-entrypoint-initdb.d/03-barrios.sql:ro
+      # Datos de demostración (Sprint 2). Quitar esta línea para una base vacía.
+      - ./database/demo.sql:/docker-entrypoint-initdb.d/04-demo.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root_secret}"]
       interval: 5s

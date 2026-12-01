@@ -116,6 +116,7 @@ $corregimientos = array_filter($divisiones, static fn ($d) => $d['tipo'] === 'co
                         <div class="text-danger small mt-2"><?= e($errores['ubicacion']) ?></div>
                     <?php endif; ?>
                     <div id="mapa-estado" class="small mt-2 text-secondary"></div>
+                    <?php require __DIR__ . '/../partials/leyenda_mapa.php'; ?>
                     <div class="form-text">Puedes guardar sin ubicación y georreferenciar la solicitud después desde el listado.</div>
                 </div>
             </div>

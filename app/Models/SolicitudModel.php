@@ -13,7 +13,7 @@ use PDO;
  */
 final class SolicitudModel
 {
-    /** Columnas comunes de los listados, con barrio, comuna, punto y usuarios. */
+    /** Columnas comunes de los listados, con barrio, comuna, punto, usuarios y hoja de ruta. */
     private const SELECT = "
         SELECT s.id, s.nombres, s.apellidos, s.documento, s.celular, s.direccion,
                s.latitud, s.longitud, s.fecha_radicacion, s.fecha_limite,
@@ -22,13 +22,16 @@ final class SolicitudModel
                c.id AS comuna_corregimiento_id, c.tipo, c.numero, c.nombre AS comuna,
                pa.nombre AS punto,
                u.nombres AS usuario_nombres, u.apellidos AS usuario_apellidos,
-               r.nombres AS revisor_nombres, r.apellidos AS revisor_apellidos
+               r.nombres AS revisor_nombres, r.apellidos AS revisor_apellidos,
+               h.id AS hoja_id, h.codigo AS hoja_codigo
           FROM solicitudes s
           JOIN barrios b                  ON b.id = s.barrio_id
           JOIN comunas_corregimientos c   ON c.id = b.comuna_corregimiento_id
           JOIN puntos_atencion pa         ON pa.id = s.punto_atencion_id
           JOIN usuarios u                 ON u.id = s.usuario_id
-     LEFT JOIN usuarios r                 ON r.id = s.revisado_por";
+     LEFT JOIN usuarios r                 ON r.id = s.revisado_por
+     LEFT JOIN hoja_ruta_solicitudes hrs  ON hrs.solicitud_id = s.id
+     LEFT JOIN hojas_ruta h               ON h.id = hrs.hoja_ruta_id";
 
     private PDO $db;
 

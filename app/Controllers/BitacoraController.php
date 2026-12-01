@@ -21,7 +21,8 @@ final class BitacoraController
 {
     public function index(): void
     {
-        $puntos = (new CatalogoModel())->puntosAtencion();
+        $catalogo = new CatalogoModel();
+        $puntos   = $catalogo->puntosAtencion();
         $filtro = BitacoraFiltro::desde($_GET, array_map('intval', array_column($puntos, 'id')));
 
         // Todas las del día (y punto) para los totales; la tabla y el mapa
@@ -55,6 +56,7 @@ final class BitacoraController
             'marcadores'  => $marcadores,
             'mapa'        => Ubicacion::config(),
             'conMapa'     => true,
+            'puntosMapa'  => $catalogo->puntosMapa(),
         ]);
     }
 
@@ -70,6 +72,12 @@ final class BitacoraController
 
         if ($solicitud === null) {
             Session::flash('danger', "La solicitud #{$id} no existe.");
+            redirect($volver);
+        }
+
+        // R6: una solicitud que ya está en una hoja de ruta no cambia de estado
+        if ($solicitud['hoja_id'] !== null) {
+            Session::flash('warning', "La solicitud #{$id} ya está en la hoja de ruta {$solicitud['hoja_codigo']} y no puede cambiar de estado.");
             redirect($volver);
         }
 

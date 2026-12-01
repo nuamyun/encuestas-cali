@@ -92,6 +92,7 @@ $tarjetas = [
                 <div class="card-body">
                     <h2 class="h6 mb-3">Ubicación de las solicitudes georreferenciadas (<?= count($marcadores) ?>)</h2>
                     <div id="mapa-bitacora" class="app-mapa"></div>
+                    <?php require __DIR__ . '/../partials/leyenda_mapa.php'; ?>
                 </div>
             </div>
         </div>
@@ -172,6 +173,10 @@ $tarjetas = [
                             <?php endif; ?>
                         </td>
                         <td class="text-end text-nowrap">
+                            <?php if ($s['hoja_id'] !== null): ?>
+                                <span class="small text-secondary">En hoja de ruta</span><br>
+                                <a class="small" href="/hojas-ruta/<?= (int) $s['hoja_id'] ?>"><?= e($s['hoja_codigo']) ?></a>
+                            <?php else: ?>
                             <?php if ($s['estado'] !== 'lista'): ?>
                                 <form method="post" action="/bitacora/solicitudes/<?= (int) $s['id'] ?>/estado" class="d-inline">
                                     <?= $camposRegreso ?>
@@ -191,6 +196,7 @@ $tarjetas = [
                                     <input type="hidden" name="estado" value="pendiente">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Pendiente</button>
                                 </form>
+                            <?php endif; ?>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -239,24 +245,7 @@ document.getElementById('modal-rechazo').addEventListener('show.bs.modal', funct
 (function () {
     const cfg = <?= json_encode($mapa, JSON_THROW_ON_ERROR) ?>;
     const marcadores = <?= json_encode($marcadores, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;
-    const mapa = L.map('mapa-bitacora', { scrollWheelZoom: false }).setView([cfg.centroLat, cfg.centroLon], 12);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(mapa);
-
-    const puntos = marcadores.map(function (m) {
-        const popup = document.createElement('div');
-        const titulo = document.createElement('strong');
-        titulo.textContent = m.titulo;
-        popup.append(titulo, document.createElement('br'), m.detalle);
-        L.marker([m.lat, m.lon]).addTo(mapa).bindPopup(popup);
-        return [m.lat, m.lon];
-    });
-    if (puntos.length) {
-        mapa.fitBounds(puntos, { padding: [30, 30], maxZoom: 15 });
-    }
-    setTimeout(function () { mapa.invalidateSize(); }, 200);
+    MapaCali.vista({ contenedor: 'mapa-bitacora', config: cfg, marcadores: marcadores });
 })();
 </script>
 <?php endif; ?>

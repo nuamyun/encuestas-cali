@@ -67,16 +67,4 @@ final class Database
             return false;
         }
     }
-
-    /**
-     * Versión del servidor de base de datos, por ejemplo "8.4.3".
-     */
-    public static function serverVersion(): ?string
-    {
-        try {
-            return (string) self::connection()->query('SELECT VERSION()')->fetchColumn();
-        } catch (\Throwable) {
-            return null;
-        }
-    }
 }

@@ -61,9 +61,12 @@ jobs:
           consulta() { docker compose exec -T db mysql -uapp -papp_secret encuestas_cali --default-character-set=utf8mb4 -N -e "$1" 2>/dev/null; }
           usuarios=$(consulta "SELECT COUNT(*) FROM usuarios")
           barrios=$(consulta "SELECT COUNT(*) FROM barrios")
+          solicitudes=$(consulta "SELECT COUNT(*) FROM solicitudes")
+          puntos=$(consulta "SELECT COUNT(*) FROM puntos_atencion WHERE latitud IS NOT NULL")
+          hojas=$(consulta "SELECT COUNT(*) FROM hojas_ruta")
           tildes=$(consulta "SELECT (SELECT COUNT(*) FROM usuarios WHERE nombres = 'Víctor') + (SELECT COUNT(*) FROM barrios WHERE nombre = 'Terrón Colorado') + (SELECT COUNT(*) FROM puntos_atencion WHERE nombre = 'Punto de atención Comuna 1')")
-          echo "usuarios=$usuarios barrios=$barrios tildes_correctas=$tildes/3"
-          test "$usuarios" = "6" && test "$barrios" = "457" && test "$tildes" = "3"
+          echo "usuarios=$usuarios barrios=$barrios solicitudes_demo=$solicitudes puntos_con_mapa=$puntos hojas_demo=$hojas tildes_correctas=$tildes/3"
+          test "$usuarios" = "16" && test "$barrios" = "457" && test "$solicitudes" = "84" && test "$puntos" = "8" && test "$hojas" = "2" && test "$tildes" = "3"
 
       - name: Ver los logs si algo falló
         if: failure()

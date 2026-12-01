@@ -64,7 +64,9 @@ CREATE TABLE barrios (
 -- puntos_atencion: los 8 puntos de R5 (comunas 1, 6, 7, 13, 14, 20, 21
 -- y 17 = oficina principal). Se necesitan desde la entrega 1 porque
 -- cada ventanilla pertenece a un punto (R4 y R7).
--- Latitud y longitud se completan en el Sprint 2 (R5, mapa estático).
+-- Sprint 2 (R5): cada punto tiene una ubicación fija que se muestra en
+-- todos los mapas. Las coordenadas son aproximadas (zona central de cada
+-- comuna) y se ajustan aquí si la empresa entrega las direcciones exactas.
 -- ---------------------------------------------------------------------
 CREATE TABLE puntos_atencion (
   id                    TINYINT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -161,6 +163,54 @@ CREATE TABLE solicitudes (
   CONSTRAINT ck_solicitudes_lon CHECK (longitud IS NULL OR longitud BETWEEN -76.75 AND -76.44)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- hojas_ruta (Sprint 2, R6 y R7): carga de trabajo de un encuestador.
+-- * La genera el enrutador con hasta 20 solicitudes "listas".
+-- * zona: una hoja es solo urbana o solo rural (capacidad diaria 10 o 5).
+-- * fecha_entrega: por defecto la mañana siguiente; ese día la ventanilla
+--   del punto_entrega se la entrega al encuestador (estado 'entregada').
+-- * Un encuestador tiene como máximo una hoja por fecha de entrega.
+-- ---------------------------------------------------------------------
+CREATE TABLE hojas_ruta (
+  id                 INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+  codigo             VARCHAR(20)      NOT NULL,   -- HR-20261202-01
+  encuestador_id     INT UNSIGNED     NOT NULL,
+  enrutador_id       INT UNSIGNED     NOT NULL,
+  punto_entrega_id   TINYINT UNSIGNED NOT NULL,
+  zona               ENUM('urbana','rural') NOT NULL,
+  fecha_generacion   DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_entrega      DATE             NOT NULL,
+  estado             ENUM('generada','entregada') NOT NULL DEFAULT 'generada',
+  entregada_por      INT UNSIGNED     NULL,      -- ventanilla que la entregó
+  entregada_en       DATETIME         NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_hojas_codigo (codigo),
+  UNIQUE KEY uq_hojas_encuestador_fecha (encuestador_id, fecha_entrega),
+  KEY ix_hojas_punto_fecha (punto_entrega_id, fecha_entrega),
+  CONSTRAINT fk_hojas_encuestador FOREIGN KEY (encuestador_id) REFERENCES usuarios (id),
+  CONSTRAINT fk_hojas_enrutador   FOREIGN KEY (enrutador_id)   REFERENCES usuarios (id),
+  CONSTRAINT fk_hojas_punto       FOREIGN KEY (punto_entrega_id) REFERENCES puntos_atencion (id),
+  CONSTRAINT fk_hojas_entregada   FOREIGN KEY (entregada_por)  REFERENCES usuarios (id),
+  CONSTRAINT ck_hojas_entrega CHECK ((estado = 'entregada') = (entregada_por IS NOT NULL))
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- hoja_ruta_solicitudes: las solicitudes de cada hoja, en orden de visita.
+-- Una solicitud solo puede estar en una hoja (uq_hrs_solicitud) y cada
+-- hoja tiene como máximo 20 (orden de 1 a 20).
+-- ---------------------------------------------------------------------
+CREATE TABLE hoja_ruta_solicitudes (
+  hoja_ruta_id  INT UNSIGNED     NOT NULL,
+  solicitud_id  INT UNSIGNED     NOT NULL,
+  orden         TINYINT UNSIGNED NOT NULL,
+  PRIMARY KEY (hoja_ruta_id, solicitud_id),
+  UNIQUE KEY uq_hrs_solicitud (solicitud_id),
+  UNIQUE KEY uq_hrs_orden (hoja_ruta_id, orden),
+  CONSTRAINT fk_hrs_hoja      FOREIGN KEY (hoja_ruta_id) REFERENCES hojas_ruta (id),
+  CONSTRAINT fk_hrs_solicitud FOREIGN KEY (solicitud_id) REFERENCES solicitudes (id),
+  CONSTRAINT ck_hrs_orden CHECK (orden BETWEEN 1 AND 20)
+) ENGINE=InnoDB;
+
 -- =====================================================================
 -- DATOS SEMILLA
 -- =====================================================================
@@ -191,11 +241,23 @@ INSERT INTO comunas_corregimientos (tipo, numero, nombre) VALUES
   ('corregimiento', NULL, 'Montebello'),
   ('corregimiento', NULL, 'Golondrinas');
 
--- 8 puntos de atención de R5
-INSERT INTO puntos_atencion (nombre, comuna_id, es_oficina_principal)
-SELECT IF(numero = 17, 'Oficina principal (Comuna 17)', CONCAT('Punto de atención Comuna ', numero)),
-       id,
-       numero = 17
-FROM comunas_corregimientos
-WHERE tipo = 'comuna' AND numero IN (1, 6, 7, 13, 14, 17, 20, 21)
-ORDER BY numero;
+-- 8 puntos de atención de R5, con ubicación fija (aproximada)
+INSERT INTO puntos_atencion (nombre, comuna_id, es_oficina_principal, latitud, longitud)
+SELECT IF(c.numero = 17, 'Oficina principal (Comuna 17)', CONCAT('Punto de atención Comuna ', c.numero)),
+       c.id,
+       c.numero = 17,
+       u.latitud,
+       u.longitud
+FROM comunas_corregimientos c
+JOIN (
+            SELECT  1 AS numero, 3.460000 AS latitud, -76.564000 AS longitud
+  UNION ALL SELECT  6, 3.488000, -76.505000
+  UNION ALL SELECT  7, 3.472000, -76.487000
+  UNION ALL SELECT 13, 3.429000, -76.492000
+  UNION ALL SELECT 14, 3.422000, -76.476000
+  UNION ALL SELECT 17, 3.385000, -76.531000
+  UNION ALL SELECT 20, 3.428000, -76.556000
+  UNION ALL SELECT 21, 3.408000, -76.471000
+) u ON u.numero = c.numero
+WHERE c.tipo = 'comuna'
+ORDER BY c.numero;

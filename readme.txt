@@ -18,16 +18,30 @@ EJECUCIÓN CON DOCKER
        http://localhost:8080/health   -> {"status":"ok","db":true}
 
 La base de datos se crea automáticamente con database/schema.sql,
-database/seed.sql y database/barrios.sql la primera vez que se levanta el
-contenedor de MySQL. Si el puerto 8080 está ocupado, cambiar APP_PORT en .env.
+database/seed.sql, database/barrios.sql y database/demo.sql la primera vez
+que se levanta el contenedor de MySQL. Si el puerto 8080 está ocupado,
+cambiar APP_PORT en .env.
+
+DATOS DE DEMOSTRACIÓN (database/demo.sql)
+84 solicitudes inventadas de los últimos 18 días en los 8 puntos, 6
+ventanillas más (una por punto) y 2 hojas de ruta ya entregadas. Las fechas
+son relativas al día en que se crea la base. Se regeneran con:
+       php database/tools/generar_demo.php > database/demo.sql
+Para una base sin datos de demostración, quitar la línea de 04-demo.sql en
+docker-compose.yml y recrear la base.
 
 USUARIOS DE PRUEBA (contraseña de todos: Cali2026*)
-- admin@encuestas.test          Administrador
-- ventanilla@encuestas.test     Ventanilla - Oficina principal (Comuna 17)
-- ventanilla.c1@encuestas.test  Ventanilla - Punto de atención Comuna 1
-- encuestador@encuestas.test    Encuestador
-- calidad@encuestas.test        Calidad
-- enrutador@encuestas.test      Enrutador
+- admin@encuestas.test              Administrador
+- enrutador@encuestas.test          Enrutador
+- calidad@encuestas.test            Calidad
+- ventanilla@encuestas.test         Ventanilla - Oficina principal (Comuna 17)
+- ventanilla.c1@encuestas.test      Ventanilla - Punto de atención Comuna 1
+- ventanilla.c6@ .c7@ .c13@ .c14@ .c20@ .c21@encuestas.test
+                                    Ventanillas de los demás puntos (demo)
+- encuestador@encuestas.test        Encuestador (Esteban)
+- encuestador2@, encuestador3@, encuestador4@encuestas.test
+                                    Encuestadores (Diana, Jorge, Marta)
+- encuestador.rural@encuestas.test  Encuestador de zona rural (Óscar)
 
 Para borrar la base y recrearla desde cero:
        docker compose down -v
@@ -55,8 +69,6 @@ Para correrlas en el equipo hace falta PHP 8.4 y Composer instalados:
        vendor/bin/phpunit --testdox
 
 TECNOLOGÍAS Y VERSIONES
-La página "Sistema" (perfil administrador, http://localhost:8080/sistema)
-muestra las versiones exactas que están corriendo.
   Capa                  Tecnología                 Versión         Dónde se define
   Lenguaje              PHP                        8.4.x           Dockerfile (imagen php:8.4-apache)
   Servidor web          Apache HTTP Server         2.4.x           Dockerfile (imagen php:8.4-apache)
@@ -64,6 +76,8 @@ muestra las versiones exactas que están corriendo.
   Acceso a datos        PDO + pdo_mysql            la de PHP       Dockerfile (docker-php-ext-install)
   Interfaz              Bootstrap                  5.3.3           config/app.php
   Mapas                 Leaflet + OpenStreetMap    1.9.4           config/app.php
+  Gráficos (dashboard)  Chart.js                   4.4.1           config/app.php
+  PDF                   Generador propio           -               app/Core/Pdf.php
   Pruebas               PHPUnit                    11.5 o 12       composer.json
   Dependencias          Composer                   2.x             Dockerfile (imagen composer:2)
   Contenedores          Docker + Docker Compose    Docker Desktop
@@ -91,17 +105,20 @@ ESTRUCTURA (patrón Modelo-Vista-Controlador)
   app/
     Controllers/           C: reciben la petición, usan modelos y vistas
     Models/                M: consultas SQL (UsuarioModel, SolicitudModel,
-                              CatalogoModel)
+                              CatalogoModel, HojaRutaModel, ReporteModel)
       Reglas/              M: reglas de negocio y validaciones (sin SQL)
     Views/                 V: plantillas HTML por módulo y layouts
+      Pdf/                 V: hoja de ruta e informe en PDF
     Core/                  Núcleo: enrutador, sesión, CSRF, autenticación,
-                           menú por perfil, vistas y conexión a la base
+                           menú por perfil, vistas, conexión a la base y
+                           generador de PDF
     helpers.php            Funciones de ayuda para las vistas
   config/
     routes.php             Rutas y perfiles autorizados en cada una
     database.php           Datos de conexión a MySQL
     app.php                Nombre, versión y librerías del navegador
-  database/                Esquema, usuarios de prueba, barrios y el importador
+  database/                Esquema, usuarios de prueba, barrios, datos de
+                           demostración y los scripts que los generan
   tests/Unit/              Pruebas unitarias (PHPUnit)
   .github/workflows/       Pipeline de GitHub Actions
   Dockerfile, docker-compose.yml   Contenedores de la aplicación y de MySQL
@@ -114,3 +131,27 @@ REGLAS DE LAS SOLICITUDES
 - Estados: toda solicitud nace "pendiente". En la bitácora, el enrutador la
   marca "lista" (puede ir a una hoja de ruta) o "rechazada" (con motivo
   obligatorio), y puede devolverla a "pendiente".
+
+ENTREGA 2 (R5 a R9)
+- R5 Puntos de atención fijos: la tabla puntos_atencion guarda la ubicación
+  de la oficina principal (Comuna 17) y de los puntos de las comunas 1, 6, 7,
+  13, 14, 20 y 21. Todos los mapas los muestran (★ oficina principal, P punto)
+  y el inicio tiene un mapa con los 8 puntos. Las coordenadas son
+  aproximadas y se ajustan en database/schema.sql.
+- R6 Hojas de ruta (enrutador, menú "Hojas de ruta"): se elige encuestador,
+  zona (urbana o rural), comuna opcional, punto de entrega y fecha. El
+  sistema toma hasta 20 solicitudes LISTAS sin hoja, las más urgentes por
+  fecha límite, las ordena por comuna y barrio y calcula los datos de
+  control: orden, día de trabajo (10 visitas/día urbano, 5 rural), fecha
+  estimada de visita y si queda "en riesgo" (después de la fecha límite).
+  Reglas en app/Models/Reglas/HojaRutaPlanificador.php. Una solicitud en una
+  hoja ya no cambia de estado en la bitácora.
+- R7 Entrega: la hoja se genera para el día siguiente; la ventanilla del
+  punto la imprime y la marca "entregada" en la mañana (menú "Entrega de
+  hojas"). El encuestador la consulta en "Mis hojas de ruta".
+- R8 Informes en PDF: hoja de ruta (cualquier perfil que la pueda ver) e
+  informe de solicitudes del administrador (menú "Informes"), por rango de
+  fechas y punto. Los PDF los arma app/Core/Pdf.php, sin librerías externas.
+- R9 Dashboard (administrador y enrutador): indicadores y gráficos por día,
+  estado, punto, zona y encuestador. Cálculos en
+  app/Models/Reglas/Indicadores.php (los mismos del informe en PDF).

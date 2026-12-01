@@ -35,6 +35,7 @@ use App\Core\Csrf;
             <input type="hidden" id="latitud" name="latitud" value="<?= e($solicitud['latitud'] ?? '') ?>">
             <input type="hidden" id="longitud" name="longitud" value="<?= e($solicitud['longitud'] ?? '') ?>">
             <div id="mapa-estado" class="small mt-2 text-secondary"></div>
+            <?php require __DIR__ . '/../partials/leyenda_mapa.php'; ?>
 
             <div class="d-flex gap-2 mt-4">
                 <button type="submit" class="btn btn-primary">Guardar ubicación</button>

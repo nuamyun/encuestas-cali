@@ -68,6 +68,9 @@ $hoy = date('Y-m-d');
                             <?php if ($s['estado'] === 'rechazada' && $s['motivo_rechazo']): ?>
                                 <div class="small text-secondary mt-1"><?= e($s['motivo_rechazo']) ?></div>
                             <?php endif; ?>
+                            <?php if ($s['hoja_codigo'] !== null): ?>
+                                <div class="small text-secondary mt-1">Hoja <?= e($s['hoja_codigo']) ?></div>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

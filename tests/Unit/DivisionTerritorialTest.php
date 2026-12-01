@@ -54,7 +54,7 @@ final class DivisionTerritorialTest extends TestCase
      */
     public function testCadaArchivoSqlDeclaraUtf8(): void
     {
-        foreach (['schema.sql', 'seed.sql', 'barrios.sql'] as $archivo) {
+        foreach (['schema.sql', 'seed.sql', 'barrios.sql', 'demo.sql'] as $archivo) {
             $sql = (string) file_get_contents(__DIR__ . '/../../database/' . $archivo);
             $primeraInstruccion = preg_replace('/^(\s*--[^\n]*\n|\s+)*/', '', $sql) ?? '';
 
@@ -62,8 +62,16 @@ final class DivisionTerritorialTest extends TestCase
         }
     }
 
-    public function testLosPuntosDeAtencionSonLosDeR5(): void
+    /**
+     * R5: los 8 puntos de atención fijos, cada uno con su ubicación en el mapa.
+     */
+    public function testLosPuntosDeAtencionSonLosDeR5ConUbicacion(): void
     {
-        self::assertStringContainsString('numero IN (1, 6, 7, 13, 14, 17, 20, 21)', self::$schema);
+        preg_match_all('/SELECT\s+(\d+)(?: AS numero)?, (3\.\d+)(?: AS latitud)?, (-76\.\d+)/', self::$schema, $m);
+
+        self::assertSame(['1', '6', '7', '13', '14', '17', '20', '21'], $m[1]);
+        foreach ($m[2] as $i => $lat) {
+            self::assertTrue(\App\Models\Reglas\Ubicacion::dentroDeCali((float) $lat, (float) $m[3][$i]));
+        }
     }
 }

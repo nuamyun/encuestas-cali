@@ -27,4 +27,17 @@ SELECT '1000000005', 'Ernesto', 'Enrutador', 'enrutador@encuestas.test', @hash,
 UNION ALL
 SELECT '1000000006', 'Víctor', 'Ventanilla', 'ventanilla.c1@encuestas.test', @hash,
        (SELECT id FROM perfiles WHERE nombre = 'ventanilla'),
-       (SELECT p.id FROM puntos_atencion p JOIN comunas_corregimientos c ON c.id = p.comuna_id WHERE c.numero = 1);
+       (SELECT p.id FROM puntos_atencion p JOIN comunas_corregimientos c ON c.id = p.comuna_id WHERE c.numero = 1)
+-- Sprint 2: más encuestadores para generar varias hojas de ruta (R6)
+UNION ALL
+SELECT '1000000007', 'Diana', 'Encuestadora', 'encuestador2@encuestas.test', @hash,
+       (SELECT id FROM perfiles WHERE nombre = 'encuestador'), NULL
+UNION ALL
+SELECT '1000000008', 'Jorge', 'Encuestador', 'encuestador3@encuestas.test', @hash,
+       (SELECT id FROM perfiles WHERE nombre = 'encuestador'), NULL
+UNION ALL
+SELECT '1000000009', 'Marta', 'Encuestadora', 'encuestador4@encuestas.test', @hash,
+       (SELECT id FROM perfiles WHERE nombre = 'encuestador'), NULL
+UNION ALL
+SELECT '1000000010', 'Óscar', 'Encuestador Rural', 'encuestador.rural@encuestas.test', @hash,
+       (SELECT id FROM perfiles WHERE nombre = 'encuestador'), NULL;

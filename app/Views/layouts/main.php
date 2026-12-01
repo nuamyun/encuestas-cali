@@ -23,7 +23,11 @@ $actual   = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     <?php if (!empty($conMapa)): ?>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@<?= e($v['leaflet']) ?>/dist/leaflet.css">
         <script src="https://unpkg.com/leaflet@<?= e($v['leaflet']) ?>/dist/leaflet.js"></script>
+        <script>window.PUNTOS_ATENCION = <?= json_encode($puntosMapa ?? [], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;</script>
         <script src="/assets/js/mapa.js"></script>
+    <?php endif; ?>
+    <?php if (!empty($conGraficos)): ?>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@<?= e($v['chartjs']) ?>/dist/chart.umd.min.js"></script>
     <?php endif; ?>
     <link rel="stylesheet" href="/assets/css/app.css">
 </head>
