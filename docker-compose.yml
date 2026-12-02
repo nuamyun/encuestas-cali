@@ -15,7 +15,7 @@ services:
         condition: service_healthy
     volumes:
       # En desarrollo, los cambios en el código se ven sin reconstruir la imagen
-      - ./src:/var/www/html/src
+      - ./app:/var/www/html/app
       - ./public:/var/www/html/public
       - ./config:/var/www/html/config
 
@@ -37,6 +37,10 @@ services:
       - db_data:/var/lib/mysql
       # Los .sql de esta carpeta se ejecutan solo la primera vez (volumen vacío)
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/barrios.sql:/docker-entrypoint-initdb.d/03-barrios.sql:ro
+      # Datos de demostración (Sprint 2). Quitar esta línea para una base vacía.
+      - ./database/demo.sql:/docker-entrypoint-initdb.d/04-demo.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root_secret}"]
       interval: 5s

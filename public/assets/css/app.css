@@ -33,3 +33,99 @@ body {
     --bs-btn-hover-bg: var(--app-primary-dark);
     --bs-btn-hover-border-color: var(--app-primary-dark);
 }
+
+.app-guest {
+    background: linear-gradient(160deg, #e6f0f6 0%, var(--app-bg) 60%);
+}
+
+.app-logo {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--app-primary);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.app-badge-perfil {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-weight: 500;
+}
+
+.app-badge-perfil-claro {
+    background: #e3eff6;
+    color: var(--app-primary-dark);
+    font-weight: 500;
+}
+
+.app-card-link {
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.app-card-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.app-mapa {
+    height: 420px;
+    border-radius: 8px;
+    z-index: 0;
+}
+
+@media (max-width: 576px) {
+    .app-mapa {
+        height: 320px;
+    }
+}
+
+/* Tarjetas de estado de la bitácora: borde de color y resaltado del filtro activo */
+.app-estado-pendiente { border-left: 4px solid var(--bs-secondary) !important; }
+.app-estado-lista     { border-left: 4px solid var(--bs-success) !important; }
+.app-estado-rechazada { border-left: 4px solid var(--bs-danger) !important; }
+.app-card-activa      { outline: 2px solid var(--app-primary); }
+
+/* R5: puntos de atención fijos en los mapas */
+.app-pin-punto {
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: #7a3e9d;
+    color: #fff;
+    font: 700 13px/1 system-ui, sans-serif;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.app-pin-principal {
+    background: #c0392b;
+    border-radius: 50%;
+    font-size: 16px;
+}
+/* Orden de visita en la hoja de ruta */
+.app-pin-orden {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--app-primary);
+    color: #fff;
+    font: 600 11px/1 system-ui, sans-serif;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.app-pin-riesgo { background: #d97706; }
+.app-leyenda-mapa { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8rem; color: var(--bs-secondary-color); margin-top: 0.5rem; }
+.app-leyenda-mapa i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; font-style: normal; font-size: 10px; color: #fff; border-radius: 4px; background: #7a3e9d; }
+.app-leyenda-mapa i.principal { background: #c0392b; border-radius: 50%; }
+.app-leyenda-mapa i.orden { background: var(--app-primary); border-radius: 50%; }
+.app-leyenda-mapa i.riesgo { background: #d97706; border-radius: 50%; }
+
+/* Gráficos del dashboard (R9) */
+.app-grafico { position: relative; height: 260px; }
+.app-kpi { font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
